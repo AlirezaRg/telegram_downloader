@@ -1,0 +1,7 @@
+bot.db
+__pycache__/
+*.pyc
+*.pyo
+*.tmp
+/tmp/
+instagram_cookies.txt
