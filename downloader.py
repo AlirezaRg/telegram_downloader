@@ -1,6 +1,16 @@
 import yt_dlp
 import os
+import base64
 import tempfile
+
+def _setup_cookies() -> str | None:
+    b64 = os.environ.get("YOUTUBE_COOKIES_B64")
+    if not b64:
+        return None
+    tmp = tempfile.NamedTemporaryFile(mode="wb", suffix=".txt", delete=False)
+    tmp.write(base64.b64decode(b64))
+    tmp.close()
+    return tmp.name
 
 SUPPORTED_DOMAINS = [
     "youtube.com", "youtu.be",
@@ -17,6 +27,7 @@ def download_media(url: str, audio_only=False) -> dict:
     tmp_dir = tempfile.mkdtemp()
     out_template = os.path.join(tmp_dir, "%(title).50s.%(ext)s")
 
+    cookies_path = _setup_cookies()
     ydl_opts = {
         "outtmpl": out_template,
         "quiet": True,
@@ -24,6 +35,8 @@ def download_media(url: str, audio_only=False) -> dict:
         "noplaylist": True,
         "max_filesize": 50 * 1024 * 1024,  # 50MB محدودیت تلگرام
     }
+    if cookies_path:
+        ydl_opts["cookiefile"] = cookies_path
 
     if audio_only:
         ydl_opts["format"] = "bestaudio[ext=mp3]/bestaudio[ext=m4a]/bestaudio"
