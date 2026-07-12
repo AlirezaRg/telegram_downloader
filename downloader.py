@@ -40,10 +40,8 @@ def download_media(url: str, audio_only=False) -> dict:
 
     if audio_only:
         ydl_opts["format"] = "bestaudio/best"
-        ydl_opts["postprocessors"] = [{"key": "FFmpegExtractAudio", "preferredcodec": "mp3"}]
     else:
-        ydl_opts["format"] = "best[ext=mp4]/best/bestvideo+bestaudio"
-        ydl_opts["merge_output_format"] = "mp4"
+        ydl_opts["format"] = "best"
 
     try:
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
