@@ -27,21 +27,19 @@ def download_media(url: str, audio_only=False) -> dict:
     tmp_dir = tempfile.mkdtemp()
     out_template = os.path.join(tmp_dir, "%(title).50s.%(ext)s")
 
-    cookies_path = _setup_cookies()
     ydl_opts = {
         "outtmpl": out_template,
         "quiet": True,
         "no_warnings": True,
         "noplaylist": True,
-        "max_filesize": 50 * 1024 * 1024,  # 50MB محدودیت تلگرام
+        "max_filesize": 50 * 1024 * 1024,
+        "extractor_args": {"youtube": {"player_client": ["android_vr"]}},
     }
-    if cookies_path:
-        ydl_opts["cookiefile"] = cookies_path
 
     if audio_only:
-        ydl_opts["format"] = "bestaudio/best"
+        ydl_opts["format"] = "bestaudio[ext=m4a]/bestaudio"
     else:
-        ydl_opts["format"] = "best"
+        ydl_opts["format"] = "best[ext=mp4][filesize<50M]/18/best[ext=mp4]/best"
 
     try:
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
