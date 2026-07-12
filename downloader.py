@@ -39,9 +39,11 @@ def download_media(url: str, audio_only=False) -> dict:
         ydl_opts["cookiefile"] = cookies_path
 
     if audio_only:
-        ydl_opts["format"] = "bestaudio[ext=mp3]/bestaudio[ext=m4a]/bestaudio"
+        ydl_opts["format"] = "bestaudio/best"
+        ydl_opts["postprocessors"] = [{"key": "FFmpegExtractAudio", "preferredcodec": "mp3"}]
     else:
-        ydl_opts["format"] = "best[filesize<50M]/best[ext=mp4]/best"
+        ydl_opts["format"] = "best[ext=mp4]/best/bestvideo+bestaudio"
+        ydl_opts["merge_output_format"] = "mp4"
 
     try:
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
