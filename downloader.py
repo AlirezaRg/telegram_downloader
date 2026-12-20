@@ -33,8 +33,12 @@ def download_media(url: str, audio_only=False) -> dict:
         "no_warnings": True,
         "noplaylist": True,
         "max_filesize": 50 * 1024 * 1024,
-        "extractor_args": {"youtube": {"player_client": ["android_vr"]}},
+        "extractor_args": {"youtube": {"player_client": ["tv", "android_vr", "web_safari", "ios"]}},
     }
+
+    cookie_file = _setup_cookies()
+    if cookie_file:
+        ydl_opts["cookiefile"] = cookie_file
 
     if audio_only:
         ydl_opts["format"] = "bestaudio[ext=m4a]/bestaudio"
@@ -73,3 +77,6 @@ def download_media(url: str, audio_only=False) -> dict:
         return {"success": False, "error": f"yt-dlp: {err[:200]}"}
     except Exception as e:
         return {"success": False, "error": f"خطا: {str(e)[:200]}"}
+    finally:
+        if cookie_file:
+            os.remove(cookie_file)
