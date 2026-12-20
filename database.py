@@ -3,9 +3,21 @@ import sqlite3
 from datetime import datetime
 
 DB_PATH = os.environ.get("DB_PATH", "bot.db")
+TURSO_DATABASE_URL = os.environ.get("TURSO_DATABASE_URL", "")
+TURSO_AUTH_TOKEN = os.environ.get("TURSO_AUTH_TOKEN", "")
+
+def get_db():
+    if TURSO_DATABASE_URL:
+        import libsql_experimental as libsql
+        return libsql.connect(DB_PATH, sync_url=TURSO_DATABASE_URL, auth_token=TURSO_AUTH_TOKEN)
+    return sqlite3.connect(DB_PATH)
+
+def _sync(con):
+    if TURSO_DATABASE_URL:
+        con.sync()
 
 def init_db():
-    con = sqlite3.connect(DB_PATH)
+    con = get_db()
     c = con.cursor()
     c.execute("""
         CREATE TABLE IF NOT EXISTS users (
@@ -18,10 +30,8 @@ def init_db():
         )
     """)
     con.commit()
+    _sync(con)
     con.close()
-
-def get_db():
-    return sqlite3.connect(DB_PATH)
 
 def add_or_update_user(user_id, username, full_name):
     con = get_db()
@@ -32,6 +42,7 @@ def add_or_update_user(user_id, username, full_name):
         ON CONFLICT(user_id) DO UPDATE SET username=excluded.username, full_name=excluded.full_name
     """, (user_id, username, full_name, datetime.now().strftime("%Y-%m-%d %H:%M")))
     con.commit()
+    _sync(con)
     con.close()
 
 def is_banned(user_id):
@@ -46,18 +57,21 @@ def ban_user(user_id):
     con = get_db()
     con.execute("UPDATE users SET is_banned=1 WHERE user_id=?", (user_id,))
     con.commit()
+    _sync(con)
     con.close()
 
 def unban_user(user_id):
     con = get_db()
     con.execute("UPDATE users SET is_banned=0 WHERE user_id=?", (user_id,))
     con.commit()
+    _sync(con)
     con.close()
 
 def increment_downloads(user_id):
     con = get_db()
     con.execute("UPDATE users SET downloads=downloads+1 WHERE user_id=?", (user_id,))
     con.commit()
+    _sync(con)
     con.close()
 
 def get_stats():
