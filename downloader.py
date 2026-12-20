@@ -33,7 +33,6 @@ def download_media(url: str, audio_only=False) -> dict:
         "no_warnings": True,
         "noplaylist": True,
         "max_filesize": 50 * 1024 * 1024,
-        "extractor_args": {"youtube": {"player_client": ["tv", "android_vr", "web_safari", "ios"]}},
     }
 
     cookie_file = _setup_cookies()
