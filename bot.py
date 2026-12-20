@@ -287,9 +287,15 @@ class _PingHandler(BaseHTTPRequestHandler):
             return
         if self.path.startswith("/debug_dl"):
             import subprocess
+            from urllib.parse import urlparse, parse_qs
+            qs = parse_qs(urlparse(self.path).query)
+            client = qs.get("client", [None])[0]
+            use_cookies = qs.get("cookies", ["1"])[0] != "0"
             cmd = ["python", "-m", "yt_dlp", "-v", "--skip-download",
                    "https://www.youtube.com/watch?v=jNQXAC9IVRw"]
-            cookie_file = _setup_cookies()
+            if client:
+                cmd += ["--extractor-args", f"youtube:player_client={client}"]
+            cookie_file = _setup_cookies() if use_cookies else None
             if cookie_file:
                 cmd += ["--cookies", cookie_file]
             try:
