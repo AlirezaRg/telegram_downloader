@@ -12,7 +12,7 @@ from telegram.error import TelegramError
 
 import config
 import database as db
-from downloader import download_media, is_supported
+from downloader import download_media, is_supported, _setup_cookies
 
 # ذخیره موقت URLها با کد کوتاه
 url_store: dict[str, str] = {}
@@ -281,6 +281,22 @@ class _PingHandler(BaseHTTPRequestHandler):
                 except Exception as e:
                     out.append(f"$ {' '.join(cmd)}\nERROR: {e}")
             body = "\n\n".join(out).encode()
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if self.path.startswith("/debug_dl"):
+            import subprocess
+            cmd = ["python", "-m", "yt_dlp", "-v", "--skip-download",
+                   "https://www.youtube.com/watch?v=jNQXAC9IVRw"]
+            cookie_file = _setup_cookies()
+            if cookie_file:
+                cmd += ["--cookies", cookie_file]
+            try:
+                r = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+                body = (r.stdout + r.stderr).encode()
+            except Exception as e:
+                body = f"ERROR: {e}".encode()
             self.send_response(200)
             self.end_headers()
             self.wfile.write(body)
