@@ -13,7 +13,6 @@ def _setup_cookies() -> str | None:
     return tmp.name
 
 SUPPORTED_DOMAINS = [
-    "youtube.com", "youtu.be",
     "instagram.com",
     "tiktok.com",
     "soundcloud.com",

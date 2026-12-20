@@ -12,7 +12,7 @@ from telegram.error import TelegramError
 
 import config
 import database as db
-from downloader import download_media, is_supported, _setup_cookies
+from downloader import download_media, is_supported
 
 # ذخیره موقت URLها با کد کوتاه
 url_store: dict[str, str] = {}
@@ -271,42 +271,6 @@ async def toggle_ad(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 class _PingHandler(BaseHTTPRequestHandler):
     def do_GET(self):
-        if self.path == "/debug":
-            import subprocess
-            out = []
-            for cmd in (["deno", "--version"], ["python", "-m", "yt_dlp", "--version"], ["which", "deno"]):
-                try:
-                    r = subprocess.run(cmd, capture_output=True, text=True, timeout=10)
-                    out.append(f"$ {' '.join(cmd)}\n{r.stdout}{r.stderr}")
-                except Exception as e:
-                    out.append(f"$ {' '.join(cmd)}\nERROR: {e}")
-            body = "\n\n".join(out).encode()
-            self.send_response(200)
-            self.end_headers()
-            self.wfile.write(body)
-            return
-        if self.path.startswith("/debug_dl"):
-            import subprocess
-            from urllib.parse import urlparse, parse_qs
-            qs = parse_qs(urlparse(self.path).query)
-            client = qs.get("client", [None])[0]
-            use_cookies = qs.get("cookies", ["1"])[0] != "0"
-            cmd = ["python", "-m", "yt_dlp", "-v", "--skip-download",
-                   "https://www.youtube.com/watch?v=jNQXAC9IVRw"]
-            if client:
-                cmd += ["--extractor-args", f"youtube:player_client={client}"]
-            cookie_file = _setup_cookies() if use_cookies else None
-            if cookie_file:
-                cmd += ["--cookies", cookie_file]
-            try:
-                r = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
-                body = (r.stdout + r.stderr).encode()
-            except Exception as e:
-                body = f"ERROR: {e}".encode()
-            self.send_response(200)
-            self.end_headers()
-            self.wfile.write(body)
-            return
         self.send_response(200)
         self.end_headers()
         self.wfile.write(b"ok")

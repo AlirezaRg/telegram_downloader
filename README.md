@@ -1,12 +1,12 @@
 # 🤖 Telegram Downloader Bot
 
-A fully-featured Telegram bot for downloading media from YouTube, Instagram, TikTok, SoundCloud, and Twitter/X.
+A fully-featured Telegram bot for downloading media from Instagram, TikTok, SoundCloud, and Twitter/X.
 
 ## ✨ Features
 
 **User Features:**
-- Download videos and audio from 5+ platforms
-- YouTube, Instagram, TikTok, SoundCloud, Twitter/X support
+- Download videos and audio from 4+ platforms
+- Instagram, TikTok, SoundCloud, Twitter/X support
 - Choose between video or audio (MP3) download
 - Fast and reliable downloads up to 50MB
 
@@ -66,7 +66,6 @@ ADS_TEXT = ""
 
 | Platform | Video | Audio |
 |----------|-------|-------|
-| YouTube | ✅ | ✅ |
 | Instagram | ✅ | ✅ |
 | TikTok | ✅ | ✅ |
 | SoundCloud | ✅ | ✅ |
