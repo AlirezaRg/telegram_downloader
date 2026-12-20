@@ -271,6 +271,20 @@ async def toggle_ad(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 class _PingHandler(BaseHTTPRequestHandler):
     def do_GET(self):
+        if self.path == "/debug":
+            import subprocess
+            out = []
+            for cmd in (["deno", "--version"], ["python", "-m", "yt_dlp", "--version"], ["which", "deno"]):
+                try:
+                    r = subprocess.run(cmd, capture_output=True, text=True, timeout=10)
+                    out.append(f"$ {' '.join(cmd)}\n{r.stdout}{r.stderr}")
+                except Exception as e:
+                    out.append(f"$ {' '.join(cmd)}\nERROR: {e}")
+            body = "\n\n".join(out).encode()
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(body)
+            return
         self.send_response(200)
         self.end_headers()
         self.wfile.write(b"ok")
