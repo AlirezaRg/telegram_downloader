@@ -1,6 +1,8 @@
 import os
 import asyncio
 import uuid
+import threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import (
     Application, CommandHandler, MessageHandler,
@@ -267,7 +269,21 @@ async def toggle_ad(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 # ─── main ────────────────────────────────────────────────────────────────────
 
+class _PingHandler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b"ok")
+
+    def log_message(self, *args):
+        pass
+
+def _run_ping_server():
+    port = int(os.environ.get("PORT", "10000"))
+    HTTPServer(("0.0.0.0", port), _PingHandler).serve_forever()
+
 def main():
+    threading.Thread(target=_run_ping_server, daemon=True).start()
     db.init_db()
     app = Application.builder().token(config.BOT_TOKEN).build()
 
